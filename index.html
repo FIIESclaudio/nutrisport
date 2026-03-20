@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NutriSport</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0f">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d0f;--surface:#141416;--surface2:#1a1a1e;--border:#252528;
+  --accent:#e8ff00;--accent2:#b8cc00;--red:#ff4444;--green2:#81c784;
+  --text:#ffffff;--text2:#666670;--radius:14px;
+  --protein:#ff6b6b;--carb:#ffd93d;--fat:#6bcb77;--fiber:#4ecdc4;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,255,0,0.4)}70%{box-shadow:0 0 0 14px rgba(232,255,0,0)}}
+
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;background:var(--surface);border-top:2px solid var(--border);
+  display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 4px 8px;background:none;border:none;color:var(--text2);
+  font-family:'Barlow',sans-serif;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:color .15s;
+  -webkit-tap-highlight-color:rgba(232,255,0,0.15);touch-action:manipulation;user-select:none}
+.nav-btn svg{width:22px;height:22px;stroke-width:2}
+.nav-btn.active{color:var(--accent)}
+.nav-btn.active svg{filter:drop-shadow(0 0 6px rgba(232,255,0,0.6))}
+
+.page{display:none;padding-bottom:80px;animation:fadeIn .25s ease;pointer-events:none}
+.page.active{pointer-events:auto}
+.page.active{display:block}
+
+.header{padding:50px 20px 18px;background:linear-gradient(180deg,#111113 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),#ff8800,var(--red))}
+.header-day{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.header-title{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:900;
+  letter-spacing:-1px;line-height:1;color:var(--text)}
+
+.cal-ring-wrap{display:flex;justify-content:center;align-items:center;
+  padding:20px 0 8px;position:relative}
+.cal-ring-center{position:absolute;text-align:center}
+.cal-num{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:900;
+  color:var(--text);line-height:1}
+.cal-unit{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text2);text-transform:uppercase}
+.cal-goal{font-size:11px;color:var(--text2);margin-top:2px}
+
+.macro-pills{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0 16px 14px}
+.macro-pill{background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:10px 6px;text-align:center}
+.pill-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;line-height:1}
+.pill-label{font-size:9px;font-weight:700;letter-spacing:0.5px;color:var(--text2);
+  text-transform:uppercase;margin-top:3px}
+
+.macro-section{padding:6px 16px 14px}
+.macro-row{margin-bottom:11px}
+.macro-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.macro-name{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:1.5px;text-transform:uppercase}
+.macro-val{font-size:11px;font-weight:600;color:var(--text2)}
+.macro-val b{color:var(--text);font-size:13px}
+.bar-track{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+.mic-wrap{padding:0 16px 12px}
+.mic-btn{width:100%;padding:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:1.5px;text-transform:uppercase;color:#0d0d0f;cursor:pointer;
+  box-shadow:0 4px 20px rgba(232,255,0,0.2);transition:transform .1s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.mic-btn:active{transform:scale(0.97)}
+.mic-btn.recording{background:linear-gradient(135deg,var(--red),#cc0000);
+  color:white;animation:pulse 1.2s infinite;box-shadow:0 4px 24px rgba(255,68,68,0.4)}
+.mic-btn svg{width:22px;height:22px}
+
+.status-bar{margin:0 16px 10px;padding:10px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;font-size:12px;
+  color:var(--text2);display:none}
+.status-bar.show{display:block}
+
+.voice-card{margin:0 16px 14px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;display:none}
+.voice-card.show{display:block}
+.voice-food-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;
+  font-weight:800;color:var(--text)}
+.voice-macros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.vmacro{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.voice-actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+.voice-select{flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:9px 12px;color:var(--text);
+  font-family:'Barlow',sans-serif;font-size:13px;outline:none}
+.btn-confirm{padding:9px 18px;background:var(--accent);border:none;border-radius:10px;
+  color:#0d0d0f;font-family:'Barlow Condensed',sans-serif;font-size:15px;
+  font-weight:800;letter-spacing:1px;cursor:pointer}
+
+.meal-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);margin:0 16px 10px;overflow:hidden}
+.meal-head{display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-bottom:1px solid var(--border);cursor:pointer}
+.meal-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0}
+.meal-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;flex:1}
+.meal-kcal{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--accent)}
+.meal-body{padding:4px 14px 10px;display:none}
+.meal-body.open{display:block}
+
+.food-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04)}
+.food-row:last-child{border:none}
+.food-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.food-info{flex:1;min-width:0}
+.food-name{font-size:13px;font-weight:600}
+.food-sub{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap}
+.fchip{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px}
+.food-right{text-align:right;flex-shrink:0}
+.food-kcal{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--accent)}
+.food-del{background:none;border:none;color:var(--text2);font-size:17px;cursor:pointer;margin-top:-2px}
+
+.add-btn{width:100%;margin-top:8px;padding:8px;background:transparent;
+  border:1px dashed var(--border);border-radius:8px;color:var(--text2);
+  font-size:11px;font-family:'Barlow',sans-serif;font-weight:600;cursor:pointer}
+
+.sec-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;color:var(--text2);
+  padding:4px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+
+.week-chart{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);margin:16px 16px 12px;padding:16px}
+.week-bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:10px}
+.wbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wbar{width:100%;border-radius:4px 4px 0 0;background:var(--surface2);
+  transition:height .4s ease;min-height:3px}
+.wbar.today{background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.wday{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 12px}
+.stat-box{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px}
+.stat-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text2);
+  text-transform:uppercase;margin-bottom:6px}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900}
+
+.form-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text2);display:block;margin-bottom:6px}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--text);
+  font-family:'Barlow',sans-serif;font-size:15px;outline:none;
+  transition:border-color .2s;margin-bottom:14px}
+.form-input:focus{border-color:var(--accent)}
+.btn-primary{width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:12px;color:#0d0d0f;
+  font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-top:4px}
+
+.empty{text-align:center;padding:28px 20px;color:var(--text2)}
+.empty p{font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- PAGE: HOJE -->
+<div class="page active" id="page-hoje">
+  <div class="header">
+    <div class="header-day" id="hoje-dia">—</div>
+    <div class="header-title">HOJE</div>
+  </div>
+
+  <!-- Anel de calorias -->
+  <div class="cal-ring-wrap">
+    <svg width="190" height="190" viewBox="0 0 190 190">
+      <circle cx="95" cy="95" r="80" fill="none" stroke="#1a1a1e" stroke-width="14"/>
+      <circle id="cal-ring" cx="95" cy="95" r="80" fill="none" stroke="url(#g1)" stroke-width="14"
+        stroke-dasharray="502.65" stroke-dashoffset="502.65" stroke-linecap="round"
+        transform="rotate(-90 95 95)" style="transition:stroke-dashoffset .8s ease"/>
+      <defs>
+        <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#e8ff00"/>
+          <stop offset="100%" stop-color="#ff8800"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="cal-ring-center">
+      <div class="cal-num" id="cal-num">0</div>
+      <div class="cal-unit">kcal</div>
+      <div class="cal-goal">de <b id="cal-goal-disp">2000</b></div>
+    </div>
+  </div>
+
+  <!-- Pills -->
+  <div class="macro-pills">
+    <div class="macro-pill">
+      <div class="pill-val" style="color:var(--protein)" id="p-prot">0g</div>
+      <div class="pill-label">Proteína</div>
+    </div>
+    <div class="macro-pill">
+      <div class="pill-val" style="color:var(--carb)" id="p-carb">0g</div>
+      <div class="pill-label">Carbs</div>
+    </div>
+    <div class="macro-pill">
+      <div class="pill-val" style="color:var(--fat)" id="p-fat">0g</div>
+      <div class="pill-label">Gordura</div>
+    </div>
+    <div class="macro-pill">
+      <div class="pill-val" style="color:var(--fiber)" id="p-fib">0g</div>
+      <div class="pill-label">Fibras</div>
+    </div>
+  </div>
+
+  <!-- Barras -->
+  <div class="macro-section">
+    <div class="macro-row">
+      <div class="macro-label-row">
+        <span class="macro-name" style="color:var(--protein)">⚡ Proteína</span>
+        <span class="macro-val"><b id="bv-prot">0</b>g / <span id="bm-prot">150</span>g</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bf-prot" style="background:var(--protein);width:0%"></div></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-label-row">
+        <span class="macro-name" style="color:var(--carb)">🔥 Carboidratos</span>
+        <span class="macro-val"><b id="bv-carb">0</b>g / <span id="bm-carb">250</span>g</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bf-carb" style="background:var(--carb);width:0%"></div></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-label-row">
+        <span class="macro-name" style="color:var(--fat)">💧 Gorduras</span>
+        <span class="macro-val"><b id="bv-fat">0</b>g / <span id="bm-fat">65</span>g</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bf-fat" style="background:var(--fat);width:0%"></div></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-label-row">
+        <span class="macro-name" style="color:var(--fiber)">🌿 Fibras</span>
+        <span class="macro-val"><b id="bv-fib">0</b>g / <span id="bm-fib">30</span>g</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bf-fib" style="background:var(--fiber);width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- ÁGUA DO DIA -->
+  <div id="agua-section" style="margin:0 16px 14px;background:var(--surface);
+       border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
+                    letter-spacing:2px;text-transform:uppercase;color:#90cdf4">
+          💧 ÁGUA
+        </div>
+        <div style="font-size:10px;color:var(--text2);margin-top:1px">
+          Meta: <span id="agua-meta-disp" style="color:#90cdf4;font-weight:700">2.5L</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+                    color:#90cdf4;line-height:1" id="agua-total">0</div>
+        <div style="font-size:10px;color:var(--text2)">ml hoje</div>
+      </div>
+    </div>
+
+    <!-- Barra de progresso água -->
+    <div style="height:8px;background:var(--surface2);border-radius:4px;
+                overflow:hidden;margin-bottom:12px">
+      <div id="agua-bar" style="height:100%;border-radius:4px;
+           background:linear-gradient(90deg,#90cdf4,#63b3ed);
+           width:0%;transition:width .5s ease"></div>
+    </div>
+
+    <!-- Copos de água -->
+    <div id="agua-copos" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+
+    <!-- Botões de adicionar -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+      <button class="agua-btn" data-ml="150"
+        style="padding:8px 4px;background:rgba(144,205,244,0.1);border:1px solid rgba(144,205,244,0.3);
+               border-radius:8px;color:#90cdf4;font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        +150ml
+      </button>
+      <button class="agua-btn" data-ml="200"
+        style="padding:8px 4px;background:rgba(144,205,244,0.1);border:1px solid rgba(144,205,244,0.3);
+               border-radius:8px;color:#90cdf4;font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        +200ml
+      </button>
+      <button class="agua-btn" data-ml="300"
+        style="padding:8px 4px;background:rgba(144,205,244,0.1);border:1px solid rgba(144,205,244,0.3);
+               border-radius:8px;color:#90cdf4;font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        +300ml
+      </button>
+      <button class="agua-btn" data-ml="500"
+        style="padding:8px 4px;background:rgba(144,205,244,0.15);border:1px solid rgba(144,205,244,0.4);
+               border-radius:8px;color:#90cdf4;font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        +500ml
+      </button>
+    </div>
+  </div>
+
+  <!-- Microfone + Scanner -->
+  <div class="mic-wrap">
+    <button class="mic-btn" id="mic-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+      </svg>
+      FALAR REFEIÇÃO COMPLETA
+    </button>
+    <div style="text-align:center;font-size:11px;color:var(--text2);margin-top:6px">
+      Ex: "almoço — 100g arroz, 100g feijão, 150g frango..."
+    </div>
+
+    <!-- Botão scanner código de barras -->
+    <button id="btn-scanner"
+      style="width:100%;margin-top:10px;padding:14px;
+             background:var(--surface2);border:1px solid var(--border);
+             border-radius:var(--radius);color:var(--text);
+             font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;
+             letter-spacing:1px;cursor:pointer;touch-action:manipulation;
+             display:flex;align-items:center;justify-content:center;gap:10px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/>
+        <rect x="3" y="16" width="5" height="5"/>
+        <path d="M21 16h-3v3M21 21h-2M16 21v-2M11 3v3M11 8v1M11 13H8M11 18v3M16 11h3M21 11v1M8 11H3M3 8V3M21 3v5M3 21v-5M21 21v-2"/>
+      </svg>
+      📷 LER CÓDIGO DE BARRAS
+    </button>
+
+    <!-- Fallback: digitar -->
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input type="text" id="texto-manual"
+        style="flex:1;background:var(--surface2);border:1px solid var(--border);
+               border-radius:10px;padding:12px 14px;color:var(--text);
+               font-family:'Barlow',sans-serif;font-size:13px;outline:none;
+               transition:border-color .2s"
+        placeholder="Ou digite aqui..."
+        onfocus="this.style.borderColor='var(--accent)'"
+        onblur="this.style.borderColor='var(--border)'"
+        onkeydown="if(event.key==='Enter') buscarPorTexto()">
+      <button id="btn-buscar"
+        style="padding:12px 16px;background:var(--surface2);border:1px solid var(--border);
+               border-radius:10px;color:var(--accent);font-family:'Barlow Condensed',sans-serif;
+               font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap">
+        🔍 BUSCAR
+      </button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="status-bar"></div>
+
+  <!-- Resultado -->
+  <div class="voice-card" id="voice-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
+                  letter-spacing:2px;text-transform:uppercase;color:var(--text2)" id="vc-ref-label">ALMOÇO</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+                  color:var(--accent)" id="vc-total-cal">0 kcal total</div>
+    </div>
+
+    <!-- Lista de alimentos encontrados -->
+    <div id="vc-lista"></div>
+
+    <!-- Totais da refeição -->
+    <div id="vc-totais" style="display:none;background:var(--surface2);border-radius:10px;
+         padding:10px 12px;margin-top:10px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text2);
+                  text-transform:uppercase;margin-bottom:8px">Totais da Refeição</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="vc-totais-macros"></div>
+    </div>
+
+    <!-- Seletor manual de refeição -->
+    <div style="margin-top:12px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text2);
+                  text-transform:uppercase;margin-bottom:6px">Salvar em:</div>
+      <select class="voice-select" id="vc-ref" style="width:100%;margin-bottom:10px">
+        <option value="cafe">☀️ Café da Manhã</option>
+        <option value="almoco" selected>🍽️ Almoço</option>
+        <option value="cafetarde">☕ Café da Tarde</option>
+        <option value="pretreino">⚡ Pré-Treino</option>
+        <option value="postreino">💪 Pós-Treino</option>
+        <option value="jantar">🌙 Jantar</option>
+        <option value="ceia">🌛 Ceia</option>
+      </select>
+      <button id="btn-confirmar" class="btn-confirm" style="width:100%;padding:13px">
+        ✅ CONFIRMAR REFEIÇÃO COMPLETA
+      </button>
+    </div>
+  </div>
+
+  <!-- SALVAR DIA -->
+  <div style="padding:0 16px 16px" id="salvar-dia-wrap">
+    <div id="dia-salvo-banner" style="display:none;background:rgba(76,175,125,0.1);
+         border:1px solid rgba(76,175,125,0.4);border-radius:14px;padding:14px 16px;
+         display:none;align-items:center;gap:12px;margin-bottom:10px">
+      <div style="font-size:22px">✅</div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;
+                    color:var(--green2)">DIA SALVO!</div>
+        <div style="font-size:11px;color:var(--text2)" id="dia-salvo-info"></div>
+      </div>
+      <button id="btn-reabrir-dia"
+        style="margin-left:auto;background:transparent;border:1px solid rgba(76,175,125,0.4);
+               color:var(--green2);font-family:'Barlow Condensed',sans-serif;font-size:12px;
+               font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;
+               touch-action:manipulation;flex-shrink:0">
+        REABRIR
+      </button>
+    </div>
+    <button id="btn-salvar-dia"
+      style="width:100%;padding:15px;background:linear-gradient(135deg,#1a2e1a,#243624);
+             border:1px solid rgba(76,175,125,0.4);border-radius:14px;color:var(--green2);
+             font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;
+             letter-spacing:1.5px;cursor:pointer;touch-action:manipulation;
+             display:flex;align-items:center;justify-content:center;gap:10px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+      </svg>
+      SALVAR DIA
+    </button>
+  </div>
+
+</div>
+
+<!-- PAGE: REFEIÇÕES -->
+<div class="page" id="page-refeicoes">
+  <div class="header">
+    <div class="header-day">REGISTRO DO DIA</div>
+    <div class="header-title">REFEIÇÕES</div>
+  </div>
+  <div style="height:14px"></div>
+  <div id="meals-wrap"></div>
+</div>
+
+<!-- PAGE: HISTÓRICO -->
+<div class="page" id="page-historico">
+  <div class="header">
+    <div class="header-day">EVOLUÇÃO</div>
+    <div class="header-title">HISTÓRICO</div>
+  </div>
+
+  <!-- Seletor de mês -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px">
+    <button id="hist-mes-ant" style="background:var(--surface2);border:1px solid var(--border);
+      color:var(--text);width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;
+      touch-action:manipulation">‹</button>
+    <div id="hist-mes-titulo" style="font-family:'Barlow Condensed',sans-serif;font-size:18px;
+      font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text)"></div>
+    <button id="hist-mes-prox" style="background:var(--surface2);border:1px solid var(--border);
+      color:var(--text);width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;
+      touch-action:manipulation">›</button>
+  </div>
+
+  <!-- Resumo do mês -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 16px 12px">
+    <div class="stat-box" style="text-align:center">
+      <div class="stat-label">Média kcal</div>
+      <div class="stat-val" style="color:var(--accent);font-size:22px" id="media-cal">0</div>
+    </div>
+    <div class="stat-box" style="text-align:center">
+      <div class="stat-label">Média prot.</div>
+      <div class="stat-val" style="color:var(--protein);font-size:22px" id="media-prot">0g</div>
+    </div>
+    <div class="stat-box" style="text-align:center">
+      <div class="stat-label">Dias reg.</div>
+      <div class="stat-val" style="color:var(--fiber);font-size:22px" id="media-dias">0</div>
+    </div>
+  </div>
+
+  <!-- Lista de dias do mês -->
+  <div id="hist-lista" style="padding:0 16px 16px"></div>
+</div>
+
+<!-- PAGE: METAS -->
+<div class="page" id="page-metas">
+  <div class="header">
+    <div class="header-day">CONFIGURAÇÕES</div>
+    <div class="header-title">METAS</div>
+  </div>
+  <div style="padding:16px">
+
+    <!-- PERFIL -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
+                  letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px">
+        ⚡ SEU PERFIL
+      </div>
+
+      <!-- Sexo -->
+      <div class="form-label" style="margin-bottom:8px">Sexo</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button id="btn-masc" data-sexo="M"
+          style="flex:1;padding:11px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;
+                 font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;
+                 background:var(--accent);border:none;color:#0d0d0f">
+          ♂ MASCULINO
+        </button>
+        <button id="btn-fem" data-sexo="F"
+          style="flex:1;padding:11px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;
+                 font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;
+                 background:var(--surface2);border:1px solid var(--border);color:var(--text2)">
+          ♀ FEMININO
+        </button>
+      </div>
+
+      <!-- Dados físicos -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+        <div>
+          <div class="form-label">Idade</div>
+          <input class="form-input" id="p-idade" type="number" placeholder="30" style="margin-bottom:0;text-align:center">
+        </div>
+        <div>
+          <div class="form-label">Peso kg</div>
+          <input class="form-input" id="p-peso" type="number" placeholder="75" step="0.1" style="margin-bottom:0;text-align:center">
+        </div>
+        <div>
+          <div class="form-label">Altura cm</div>
+          <input class="form-input" id="p-altura" type="number" placeholder="175" style="margin-bottom:0;text-align:center">
+        </div>
+      </div>
+
+      <!-- Objetivo -->
+      <div class="form-label" style="margin-bottom:8px">Objetivo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">
+        <button class="obj-btn" data-obj="perder"
+          style="padding:9px 4px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;
+                 font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;
+                 background:var(--accent);border:none;color:#0d0d0f">
+          📉 PERDER
+        </button>
+        <button class="obj-btn" data-obj="manter"
+          style="padding:9px 4px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;
+                 font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;
+                 background:var(--surface2);border:1px solid var(--border);color:var(--text2)">
+          ⚖️ MANTER
+        </button>
+        <button class="obj-btn" data-obj="ganhar"
+          style="padding:9px 4px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;
+                 font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;
+                 background:var(--surface2);border:1px solid var(--border);color:var(--text2)">
+          📈 GANHAR
+        </button>
+      </div>
+
+      <!-- Nível -->
+      <div class="form-label" style="margin-bottom:8px">Nível de Atividade</div>
+      <select class="form-input" id="p-atividade" style="margin-bottom:14px">
+        <option value="1.2">🛋️ Sedentário — pouco ou nenhum exercício</option>
+        <option value="1.375">🚶 Iniciante — exercício leve 1-3x/semana</option>
+        <option value="1.55" selected>🏃 Intermediário — 3-5x/semana</option>
+        <option value="1.725">💪 Avançado — treino intenso 6-7x/semana</option>
+        <option value="1.9">🏆 Atleta — treino pesado 2x/dia</option>
+      </select>
+
+      <!-- BOTÃO CALCULAR -->
+      <button id="btn-calcular"
+        style="width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+               border:none;border-radius:12px;color:#0d0d0f;font-family:'Barlow Condensed',sans-serif;
+               font-size:17px;font-weight:900;letter-spacing:1.5px;cursor:pointer;
+               touch-action:manipulation">
+        🔥 CALCULAR METAS
+      </button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="resultado-calc" style="display:none;background:var(--surface);border:1px solid rgba(232,255,0,0.3);
+         border-radius:14px;padding:16px;margin-bottom:14px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
+                  letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px">
+        📊 RESULTADO
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text2);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Calorias</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--accent)" id="res-cal">—</div>
+          <div style="font-size:10px;color:var(--text2)">kcal/dia</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text2);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Proteína</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--protein)" id="res-prot">—</div>
+          <div style="font-size:10px;color:var(--text2)">gramas/dia</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text2);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Carboidratos</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--carb)" id="res-carb">—</div>
+          <div style="font-size:10px;color:var(--text2)">gramas/dia</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text2);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Gorduras</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--fat)" id="res-fat">—</div>
+          <div style="font-size:10px;color:var(--text2)">gramas/dia</div>
+        </div>
+      </div>
+      <button id="btn-aplicar-calc"
+        style="width:100%;padding:15px;background:linear-gradient(135deg,#4caf7d,#2d8a57);
+               border:none;border-radius:12px;color:white;font-family:'Barlow Condensed',sans-serif;
+               font-size:17px;font-weight:900;letter-spacing:1.5px;cursor:pointer;
+               touch-action:manipulation">
+        ✅ APLICAR ESTAS METAS
+      </button>
+    </div>
+
+    <!-- BACKUP -->>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px">
+      <div class="form-label" style="margin-bottom:12px">Backup de dados</div>
+      <button id="btn-exportar"
+        style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);
+               border-radius:10px;color:var(--text2);font-family:'Barlow Condensed',sans-serif;
+               font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;
+               touch-action:manipulation;margin-bottom:8px">
+        ⬇ EXPORTAR BACKUP
+      </button>
+      <label style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);
+        border-radius:10px;color:var(--text2);font-family:'Barlow Condensed',sans-serif;
+        font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;display:block;text-align:center;
+        touch-action:manipulation">
+        ⬆ IMPORTAR BACKUP
+        <input type="file" accept=".json" onchange="importarDados(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+</div>
+<!-- MODAL: SCANNER CÓDIGO DE BARRAS -->
+<div id="modal-scanner" style="display:none;position:fixed;inset:0;background:#000;z-index:300;
+     flex-direction:column;align-items:center;justify-content:flex-start">
+  <div style="width:100%;max-width:430px;height:100%;display:flex;flex-direction:column">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;
+                padding:50px 20px 16px;background:rgba(0,0,0,0.8)">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;
+                    color:var(--accent)">📷 CÓDIGO DE BARRAS</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">
+          Aponte a câmera para o código de barras
+        </div>
+      </div>
+      <button id="btn-fechar-scanner"
+        style="background:rgba(255,255,255,0.1);border:none;color:white;
+               width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;
+               touch-action:manipulation">×</button>
+    </div>
+    <!-- Viewfinder -->
+    <div style="flex:1;position:relative;overflow:hidden">
+      <video id="scanner-video" style="width:100%;height:100%;object-fit:cover" playsinline></video>
+      <!-- Mira -->
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                  pointer-events:none">
+        <div style="width:80%;max-width:300px;height:120px;position:relative">
+          <div style="position:absolute;top:0;left:0;width:30px;height:30px;
+                      border-top:3px solid var(--accent);border-left:3px solid var(--accent)"></div>
+          <div style="position:absolute;top:0;right:0;width:30px;height:30px;
+                      border-top:3px solid var(--accent);border-right:3px solid var(--accent)"></div>
+          <div style="position:absolute;bottom:0;left:0;width:30px;height:30px;
+                      border-bottom:3px solid var(--accent);border-left:3px solid var(--accent)"></div>
+          <div style="position:absolute;bottom:0;right:0;width:30px;height:30px;
+                      border-bottom:3px solid var(--accent);border-right:3px solid var(--accent)"></div>
+          <!-- Linha de scan animada -->
+          <div id="scan-line" style="position:absolute;left:0;right:0;height:2px;
+               background:linear-gradient(90deg,transparent,var(--accent),transparent);
+               animation:scanAnim 2s linear infinite;top:50%"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Status -->
+    <div style="background:rgba(0,0,0,0.85);padding:16px 20px;text-align:center">
+      <div id="scanner-status" style="font-size:13px;color:var(--text2)">
+        Posicione o código de barras dentro da área
+      </div>
+      <!-- Digitar código manualmente -->
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input type="number" id="barcode-manual" placeholder="Ou digite o código..."
+          style="flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+                 border-radius:10px;padding:10px 12px;color:white;font-family:'Barlow',sans-serif;
+                 font-size:14px;outline:none">
+        <button id="btn-buscar-barcode"
+          style="padding:10px 16px;background:var(--accent);border:none;border-radius:10px;
+                 color:#0d0d0f;font-family:'Barlow Condensed',sans-serif;font-size:14px;
+                 font-weight:800;cursor:pointer;touch-action:manipulation">
+          BUSCAR
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes scanAnim {
+  0%   { top: 10%; }
+  50%  { top: 85%; }
+  100% { top: 10%; }
+}
+</style>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <button class="nav-btn active" data-page="hoje">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    Hoje
+  </button>
+  <button class="nav-btn" data-page="refeicoes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    Refeições
+  </button>
+  <button class="nav-btn" data-page="historico">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Histórico
+  </button>
+  <button class="nav-btn" data-page="metas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    Metas
+  </button>
+</nav>
+
+<script>
+// ─── TABELA TACO (valores por 100g) ──────────────────────────────────
+const TACO = [
+  // CEREAIS E DERIVADOS
+  {n:"Arroz branco cozido",       cal:128, prot:2.5,  carb:28.1, fat:0.2, fib:1.4, tags:["arroz","arroz branco"]},
+  {n:"Arroz integral cozido",     cal:124, prot:2.6,  carb:25.8, fat:1.0, fib:2.7, tags:["arroz integral"]},
+  {n:"Macarrão cozido",           cal:149, prot:4.9,  carb:29.0, fat:0.9, fib:1.8, tags:["macarrão","massa","espaguete","talharim","penne"]},
+  {n:"Pão francês",               cal:300, prot:8.0,  carb:58.6, fat:3.1, fib:2.3, tags:["pão","pão francês","pãozinho"]},
+  {n:"Pão de forma",              cal:253, prot:7.6,  carb:49.0, fat:2.8, fib:2.5, tags:["pão de forma","pão fatiado"]},
+  {n:"Aveia em flocos",           cal:394, prot:13.9, carb:66.6, fat:8.5, fib:9.1, tags:["aveia","flocos de aveia"]},
+  {n:"Tapioca",                   cal:344, prot:0.7,  carb:84.3, fat:0.2, fib:0.9, tags:["tapioca","goma de tapioca"]},
+  {n:"Farinha de mandioca",       cal:361, prot:1.6,  carb:87.9, fat:0.3, fib:6.5, tags:["farinha","farinha de mandioca","farofa"]},
+  {n:"Cuscuz de milho cozido",    cal:106, prot:1.9,  carb:23.5, fat:0.4, fib:1.2, tags:["cuscuz","cuscuz de milho"]},
+  {n:"Batata doce cozida",        cal:77,  prot:1.1,  carb:18.4, fat:0.1, fib:2.2, tags:["batata doce","batata-doce"]},
+  {n:"Batata inglesa cozida",     cal:52,  prot:1.2,  carb:11.9, fat:0.1, fib:1.8, tags:["batata","batata inglesa","batata cozida"]},
+  {n:"Mandioca cozida",           cal:125, prot:0.8,  carb:30.1, fat:0.2, fib:1.9, tags:["mandioca","macaxeira","aipim","mandioca cozida"]},
+  {n:"Milho verde cozido",        cal:96,  prot:3.2,  carb:18.7, fat:1.3, fib:2.3, tags:["milho","milho verde","milho cozido"]},
+  {n:"Granola",                   cal:440, prot:9.0,  carb:64.0, fat:16.0,fib:6.0, tags:["granola"]},
+  {n:"Biscoito água e sal",       cal:430, prot:8.3,  carb:71.8, fat:12.0,fib:2.4, tags:["biscoito","bolacha","biscoito água e sal"]},
+
+  // LEGUMINOSAS
+  {n:"Feijão carioca cozido",     cal:76,  prot:4.8,  carb:13.6, fat:0.5, fib:8.5, tags:["feijão","feijão carioca","feijão cozido"]},
+  {n:"Feijão preto cozido",       cal:77,  prot:4.5,  carb:14.0, fat:0.5, fib:8.4, tags:["feijão preto"]},
+  {n:"Lentilha cozida",           cal:97,  prot:6.3,  carb:16.8, fat:0.5, fib:7.9, tags:["lentilha","lentilha cozida"]},
+  {n:"Grão de bico cozido",       cal:120, prot:6.6,  carb:20.0, fat:1.9, fib:5.4, tags:["grão de bico","grão-de-bico"]},
+  {n:"Ervilha cozida",            cal:70,  prot:4.6,  carb:11.4, fat:0.4, fib:5.8, tags:["ervilha","ervilha cozida"]},
+  {n:"Soja cozida",               cal:141, prot:12.3, carb:11.4, fat:5.7, fib:5.6, tags:["soja","soja cozida"]},
+
+  // CARNES BOVINAS
+  {n:"Carne bovina patinho grelhado",  cal:219, prot:32.0, carb:0.0,  fat:9.5,  fib:0.0, tags:["patinho","carne moída","carne bovina","bife"]},
+  {n:"Carne bovina acém cozido",       cal:224, prot:26.8, carb:0.0,  fat:12.6, fib:0.0, tags:["acém","carne cozida","carne de panela"]},
+  {n:"Picanha grelhada",               cal:320, prot:26.0, carb:0.0,  fat:23.0, fib:0.0, tags:["picanha","picanha grelhada"]},
+  {n:"Alcatra grelhada",               cal:200, prot:30.0, carb:0.0,  fat:8.5,  fib:0.0, tags:["alcatra"]},
+  {n:"Filé mignon grelhado",           cal:218, prot:31.5, carb:0.0,  fat:10.2, fib:0.0, tags:["filé mignon","filé","contrafilé"]},
+  {n:"Carne seca cozida",              cal:245, prot:37.0, carb:0.0,  fat:10.5, fib:0.0, tags:["carne seca","jabá","charque"]},
+  {n:"Hambúrguer bovino grelhado",     cal:252, prot:25.0, carb:2.0,  fat:16.0, fib:0.0, tags:["hambúrguer","burger","hamburguer"]},
+
+  // CARNES DE FRANGO
+  {n:"Frango peito grelhado",          cal:163, prot:31.5, carb:0.0,  fat:3.5,  fib:0.0, tags:["frango","peito de frango","frango grelhado","frango assado"]},
+  {n:"Frango coxa cozida",             cal:205, prot:25.6, carb:0.0,  fat:11.1, fib:0.0, tags:["coxa de frango","sobrecoxa","coxa"]},
+  {n:"Frango desfiado",                cal:163, prot:31.5, carb:0.0,  fat:3.5,  fib:0.0, tags:["frango desfiado","frango cozido"]},
+  {n:"Asa de frango assada",           cal:261, prot:26.1, carb:0.0,  fat:16.8, fib:0.0, tags:["asa de frango","asa"]},
+
+  // PEIXES E FRUTOS DO MAR
+  {n:"Atum em lata (água)",            cal:104, prot:24.4, carb:0.0,  fat:0.8,  fib:0.0, tags:["atum","atum em lata"]},
+  {n:"Sardinha em lata",               cal:208, prot:23.0, carb:0.0,  fat:12.7, fib:0.0, tags:["sardinha"]},
+  {n:"Tilápia grelhada",               cal:128, prot:26.2, carb:0.0,  fat:2.3,  fib:0.0, tags:["tilápia","tilápiagrelhada","peixe"]},
+  {n:"Salmão grelhado",                cal:208, prot:27.0, carb:0.0,  fat:10.5, fib:0.0, tags:["salmão","salmão grelhado"]},
+  {n:"Camarão cozido",                 cal:99,  prot:21.3, carb:0.6,  fat:1.1,  fib:0.0, tags:["camarão"]},
+
+  // OVOS E LATICÍNIOS
+  {n:"Ovo cozido",                     cal:146, prot:13.3, carb:0.6,  fat:9.5,  fib:0.0, tags:["ovo","ovo cozido","ovo mexido","ovo frito","ovos"]},
+  {n:"Leite integral",                 cal:61,  prot:3.2,  carb:4.7,  fat:3.3,  fib:0.0, tags:["leite","leite integral","leite de vaca"]},
+  {n:"Leite desnatado",                cal:35,  prot:3.4,  carb:4.9,  fat:0.2,  fib:0.0, tags:["leite desnatado","leite zero"]},
+  {n:"Iogurte natural integral",       cal:66,  prot:3.9,  carb:5.7,  fat:3.0,  fib:0.0, tags:["iogurte","iogurte natural"]},
+  {n:"Iogurte grego",                  cal:97,  prot:9.0,  carb:3.6,  fat:5.0,  fib:0.0, tags:["iogurte grego"]},
+  {n:"Queijo mussarela",               cal:289, prot:22.0, carb:2.2,  fat:21.0, fib:0.0, tags:["mussarela","muçarela","queijo mussarela"]},
+  {n:"Queijo cottage",                 cal:98,  prot:11.1, carb:3.4,  fat:4.5,  fib:0.0, tags:["cottage","queijo cottage"]},
+  {n:"Queijo minas frescal",           cal:264, prot:17.4, carb:3.2,  fat:20.2, fib:0.0, tags:["queijo minas","minas frescal","queijo branco"]},
+  {n:"Requeijão cremoso",              cal:262, prot:9.0,  carb:3.5,  fat:24.0, fib:0.0, tags:["requeijão","requeijão cremoso"]},
+  {n:"Whey protein",                   cal:400, prot:80.0, carb:10.0, fat:5.0,  fib:0.0, tags:["whey","whey protein","proteína","suplemento"]},
+
+  // VERDURAS E LEGUMES
+  {n:"Alface",                         cal:11,  prot:1.3,  carb:1.7,  fat:0.2, fib:1.8, tags:["alface","alface crespa","alface americana"]},
+  {n:"Tomate",                         cal:15,  prot:0.9,  carb:3.1,  fat:0.2, fib:1.2, tags:["tomate"]},
+  {n:"Cenoura crua",                   cal:34,  prot:1.3,  carb:7.7,  fat:0.2, fib:3.2, tags:["cenoura","cenoura crua","cenoura ralada"]},
+  {n:"Cenoura cozida",                 cal:41,  prot:0.9,  carb:9.5,  fat:0.2, fib:3.0, tags:["cenoura cozida"]},
+  {n:"Brócolis cozido",                cal:35,  prot:3.7,  carb:5.0,  fat:0.4, fib:3.4, tags:["brócolis","brócolis cozido"]},
+  {n:"Couve refogada",                 cal:44,  prot:3.1,  carb:6.8,  fat:0.8, fib:2.0, tags:["couve","couve refogada","couve manteiga"]},
+  {n:"Espinafre cozido",               cal:24,  prot:3.0,  carb:2.9,  fat:0.4, fib:2.2, tags:["espinafre"]},
+  {n:"Abobrinha cozida",               cal:19,  prot:1.5,  carb:3.4,  fat:0.2, fib:1.0, tags:["abobrinha"]},
+  {n:"Berinjela cozida",               cal:24,  prot:1.0,  carb:5.5,  fat:0.2, fib:2.6, tags:["berinjela"]},
+  {n:"Beterraba cozida",               cal:39,  prot:1.5,  carb:8.6,  fat:0.1, fib:2.0, tags:["beterraba"]},
+  {n:"Chuchu cozido",                  cal:20,  prot:0.9,  carb:4.4,  fat:0.1, fib:1.9, tags:["chuchu"]},
+  {n:"Pepino",                         cal:13,  prot:0.7,  carb:2.7,  fat:0.1, fib:0.5, tags:["pepino"]},
+  {n:"Pimentão",                       cal:28,  prot:1.3,  carb:6.0,  fat:0.3, fib:1.4, tags:["pimentão","pimentão verde","pimentão vermelho"]},
+  {n:"Cebola",                         cal:35,  prot:1.2,  carb:8.0,  fat:0.1, fib:1.7, tags:["cebola"]},
+  {n:"Alho",                           cal:149, prot:6.4,  carb:29.8, fat:0.5, fib:2.1, tags:["alho"]},
+  {n:"Quiabo cozido",                  cal:30,  prot:1.8,  carb:6.4,  fat:0.2, fib:3.2, tags:["quiabo"]},
+  {n:"Abóbora cozida",                 cal:26,  prot:1.3,  carb:5.8,  fat:0.1, fib:1.1, tags:["abóbora","jerimum"]},
+
+  // FRUTAS
+  {n:"Banana",                         cal:92,  prot:1.3,  carb:23.8, fat:0.1, fib:1.9, tags:["banana","banana nanica","banana prata"]},
+  {n:"Maçã",                           cal:56,  prot:0.3,  carb:15.2, fat:0.1, fib:1.3, tags:["maçã"]},
+  {n:"Laranja",                        cal:46,  prot:1.0,  carb:11.5, fat:0.1, fib:0.8, tags:["laranja","laranja pera","laranja lima"]},
+  {n:"Mamão papaia",                   cal:45,  prot:0.5,  carb:11.8, fat:0.1, fib:1.8, tags:["mamão","mamão papaia"]},
+  {n:"Melancia",                       cal:33,  prot:0.9,  carb:8.1,  fat:0.2, fib:0.4, tags:["melancia"]},
+  {n:"Manga",                          cal:64,  prot:0.8,  carb:17.0, fat:0.3, fib:1.6, tags:["manga"]},
+  {n:"Morango",                        cal:30,  prot:0.8,  carb:7.1,  fat:0.3, fib:1.8, tags:["morango","morangos"]},
+  {n:"Uva",                            cal:69,  prot:0.7,  carb:17.9, fat:0.2, fib:0.9, tags:["uva"]},
+  {n:"Abacate",                        cal:160, prot:1.2,  carb:8.5,  fat:14.5,fib:6.3, tags:["abacate"]},
+  {n:"Abacaxi",                        cal:48,  prot:0.9,  carb:12.3, fat:0.1, fib:1.0, tags:["abacaxi","ananás"]},
+  {n:"Goiaba",                         cal:54,  prot:2.3,  carb:12.5, fat:0.5, fib:6.3, tags:["goiaba"]},
+  {n:"Maracujá suco",                  cal:66,  prot:1.3,  carb:16.4, fat:0.3, fib:0.2, tags:["maracujá","suco de maracujá"]},
+
+  // GORDURAS E ÓLEOS
+  {n:"Azeite de oliva",                cal:884, prot:0.0,  carb:0.0,  fat:100.0,fib:0.0, tags:["azeite","azeite de oliva","azeite extravirgem"]},
+  {n:"Óleo de soja",                   cal:884, prot:0.0,  carb:0.0,  fat:100.0,fib:0.0, tags:["óleo","óleo de soja","óleo vegetal"]},
+  {n:"Manteiga",                       cal:726, prot:0.5,  carb:0.1,  fat:81.0, fib:0.0, tags:["manteiga"]},
+  {n:"Margarina",                      cal:560, prot:0.7,  carb:0.7,  fat:61.0, fib:0.0, tags:["margarina"]},
+  {n:"Amendoim torrado",               cal:604, prot:28.5, carb:16.3, fat:49.5, fib:8.0, tags:["amendoim","amendoim torrado"]},
+  {n:"Pasta de amendoim",              cal:598, prot:25.0, carb:20.0, fat:50.0, fib:6.0, tags:["pasta de amendoim","manteiga de amendoim"]},
+
+  // BEBIDAS
+  {n:"Suco de laranja natural",        cal:45,  prot:0.7,  carb:10.4, fat:0.2, fib:0.2, tags:["suco de laranja","suco natural"]},
+  {n:"Leite de coco",                  cal:197, prot:2.3,  carb:4.5,  fat:20.0,fib:0.0, tags:["leite de coco"]},
+
+  // PRATOS PRONTOS BRASILEIROS
+  {n:"Frango ao molho",                cal:150, prot:22.0, carb:4.0,  fat:5.0, fib:0.5, tags:["frango ao molho","frango com molho"]},
+  {n:"Carne moída refogada",           cal:215, prot:26.0, carb:2.0,  fat:11.0,fib:0.3, tags:["carne moída","carne moída refogada"]},
+  {n:"Omelete simples",                cal:154, prot:11.0, carb:1.5,  fat:11.5,fib:0.0, tags:["omelete","omelete simples"]},
+  {n:"Vitamina de banana",             cal:90,  prot:3.5,  carb:17.0, fat:1.5, fib:1.0, tags:["vitamina","vitamina de banana","vitamina de frutas"]},
+];
+
+// Busca local na tabela TACO
+function buscarNaTaco(texto) {
+  const t = texto.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, ''); // remove acentos para comparação
+
+  // Pontua cada alimento
+  const resultados = TACO.map(item => {
+    let score = 0;
+    const nome = item.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const tags = item.tags.map(tg => tg.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+
+    // Match exato no nome
+    if (t.includes(nome)) score += 100;
+    // Match em tags
+    tags.forEach(tag => { if (t.includes(tag)) score += 80; });
+    // Match parcial por palavras
+    const palavras = t.split(/\s+/).filter(p => p.length > 2);
+    palavras.forEach(p => {
+      if (nome.includes(p)) score += 30;
+      tags.forEach(tag => { if (tag.includes(p)) score += 20; });
+    });
+
+    return { item, score };
+  }).filter(r => r.score > 0).sort((a,b) => b.score - a.score);
+
+  return resultados.length > 0 ? resultados[0].item : null;
+}
+
+// Extrai quantidade em gramas do texto
+function extrairQuantidade(texto) {
+  const t = texto.toLowerCase();
+
+  // kg: "1kg", "1.5 kg"
+  let m = t.match(/(\d+(?:[.,]\d+)?)\s*kg/);
+  if (m) return parseFloat(m[1].replace(',','.')) * 1000;
+
+  // gramas: "50g", "50 g", "50gr", "50 gramas", "50 grama"
+  m = t.match(/(\d+(?:[.,]\d+)?)\s*g(?:r(?:ama(?:s)?)?)?(?:\s|$|,|\.|de)/);
+  if (m) return parseFloat(m[1].replace(',','.'));
+
+  // ml: "200ml", "200 ml"
+  m = t.match(/(\d+(?:[.,]\d+)?)\s*ml/);
+  if (m) return parseFloat(m[1].replace(',','.'));
+
+  // unidades: "2 fatias", "1 colher", etc
+  m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:unidade|unid|un|peca|pç|fatia|colher|xicara|copo|porcao)/);
+  if (m) return parseFloat(m[1].replace(',','.')) * 30; // estimativa
+
+  // Número simples: "50 arroz" ou "arroz 50"
+  m = t.match(/(\d+(?:[.,]\d+)?)/);
+  if (m) return parseFloat(m[1].replace(',','.'));
+
+  return 100; // padrão
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────
+let registros = JSON.parse(localStorage.getItem('nutri-reg') || '{}');
+let metas = JSON.parse(localStorage.getItem('nutri-metas') || '{"cal":0,"prot":0,"carb":0,"fat":0,"fib":0}');
+let pendente = null, rec = null;
+
+const HOJE = () => new Date().toISOString().split('T')[0];
+const REFS = {
+  cafe:      {nome:'Café da Manhã',   icon:'☀️', cor:'#ffd93d'},
+  almoco:    {nome:'Almoço',          icon:'🍽️', cor:'#6bcb77'},
+  cafetarde: {nome:'Café da Tarde',   icon:'☕', cor:'#ff9a3c'},
+  pretreino: {nome:'Pré-Treino',      icon:'⚡', cor:'#e8ff00'},
+  postreino: {nome:'Pós-Treino',      icon:'💪', cor:'#ff6b6b'},
+  jantar:    {nome:'Jantar',          icon:'🌙', cor:'#ce93d8'},
+  ceia:      {nome:'Ceia',            icon:'🌛', cor:'#90cdf4'},
+};
+
+function save() {
+  localStorage.setItem('nutri-reg',   JSON.stringify(registros));
+  localStorage.setItem('nutri-metas', JSON.stringify(metas));
+}
+
+// ─── NAV ──────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='hoje')      renderHoje();
+  if (id==='refeicoes') renderRefeicoes();
+  if (id==='historico') renderHistorico();
+  if (id==='metas')     renderMetas();
+  window.scrollTo(0, 0);
+}
+
+// ─── HOJE ─────────────────────────────────────────────────────────────
+function totaisHoje() {
+  const d = registros[HOJE()] || {};
+  let cal=0,prot=0,carb=0,fat=0,fib=0;
+  Object.values(d).forEach(ref => (ref||[]).forEach(i => {
+    cal+=i.cal||0; prot+=i.prot||0; carb+=i.carb||0; fat+=i.fat||0; fib+=i.fib||0;
+  }));
+  return {cal,prot,carb,fat,fib};
+}
+
+function renderHoje() {
+  const t = totaisHoje();
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  document.getElementById('hoje-dia').textContent = dias[new Date().getDay()].toUpperCase();
+
+  const semMetas = !metas.cal || metas.cal === 0;
+
+  // Mostra/oculta indicadores conforme metas configuradas
+  const ringWrap   = document.querySelector('.cal-ring-wrap');
+  const pillsWrap  = document.querySelector('.macro-pills');
+  const macroSec   = document.querySelector('.macro-section');
+  let aviso = document.getElementById('aviso-sem-metas');
+
+  if (semMetas) {
+    // Oculta tudo
+    if (ringWrap)  ringWrap.style.display  = 'none';
+    if (pillsWrap) pillsWrap.style.display = 'none';
+    if (macroSec)  macroSec.style.display  = 'none';
+    // Mostra aviso
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.id = 'aviso-sem-metas';
+      aviso.style.cssText = 'margin:32px 16px;text-align:center;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:16px';
+      aviso.innerHTML = `
+        <div style="font-size:36px;margin-bottom:12px">🎯</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;
+                    color:var(--text);margin-bottom:8px">Configure suas metas</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5">
+          Vá em <b style="color:var(--accent)">Metas</b>, preencha seu perfil e aplique para começar a acompanhar!
+        </div>
+        <button onclick="showPage('metas', document.querySelector('[data-page=metas]'))"
+          style="padding:12px 24px;background:var(--accent);border:none;border-radius:10px;
+                 color:#0d0d0f;font-family:'Barlow Condensed',sans-serif;font-size:15px;
+                 font-weight:900;cursor:pointer;letter-spacing:1px">
+          ⚡ CONFIGURAR AGORA
+        </button>`;
+      // Insere após o header
+      const micWrap = document.querySelector('.mic-wrap');
+      if (micWrap) micWrap.parentNode.insertBefore(aviso, micWrap);
+    }
+    aviso.style.display = 'block';
+    return;
+  }
+
+  // Com metas — mostra tudo normalmente
+  if (ringWrap)  ringWrap.style.display  = 'flex';
+  if (pillsWrap) pillsWrap.style.display = 'grid';
+  if (macroSec)  macroSec.style.display  = 'block';
+  if (aviso)     aviso.style.display     = 'none';
+
+  // Anel
+  const circ = 2*Math.PI*80;
+  document.getElementById('cal-ring').style.strokeDashoffset = circ - circ*Math.min(t.cal/metas.cal,1);
+  document.getElementById('cal-num').textContent = Math.round(t.cal);
+  document.getElementById('cal-goal-disp').textContent = metas.cal;
+
+  // Pills
+  document.getElementById('p-prot').textContent = Math.round(t.prot)+'g';
+  document.getElementById('p-carb').textContent = Math.round(t.carb)+'g';
+  document.getElementById('p-fat').textContent  = Math.round(t.fat)+'g';
+  document.getElementById('p-fib').textContent  = Math.round(t.fib)+'g';
+
+  // Barras
+  [['prot',t.prot,metas.prot],['carb',t.carb,metas.carb],['fat',t.fat,metas.fat],['fib',t.fib,metas.fib]]
+    .forEach(([k,v,m]) => {
+      document.getElementById('bf-'+k).style.width = m > 0 ? Math.min(v/m*100,100)+'%' : '0%';
+      document.getElementById('bv-'+k).textContent = Math.round(v);
+      document.getElementById('bm-'+k).textContent = m;
+    });
+  verificarDiaSalvo();
+  renderAgua();
+}
+
+// ─── VOZ ──────────────────────────────────────────────────────────────
+function setStatus(msg, cor='var(--text2)') {
+  const el = document.getElementById('status-bar');
+  el.textContent = msg; el.style.color = cor;
+  el.classList.toggle('show', !!msg);
+}
+
+function buscarPorTexto() {
+  const txt = document.getElementById('texto-manual').value.trim();
+  if (!txt) {
+    setStatus('⚠️ Digite ou fale algo primeiro!', 'var(--accent)');
+    return;
+  }
+  buscarMacros(txt);
+}
+
+function iniciarVoz() {
+  const btn = document.getElementById('mic-btn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SR) {
+    setStatus('⚠️ Microfone não suportado. Digite no campo abaixo.', 'var(--accent)');
+    document.getElementById('texto-manual').focus();
+    return;
+  }
+
+  if (rec) { rec.stop(); return; }
+
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    setStatus('⚠️ Microfone só funciona via HTTPS. Digite no campo abaixo!', 'var(--accent)');
+    document.getElementById('texto-manual').focus();
+    return;
+  }
+
+  rec = new SR();
+  rec.lang = 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  btn.classList.add('recording');
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22">
+    <rect x="6" y="6" width="12" height="12" rx="2"/></svg> GRAVANDO... (toque para parar)`;
+  setStatus('🎙️ Falando... o texto aparece no campo abaixo em tempo real', 'var(--accent)');
+
+  const campo = document.getElementById('texto-manual');
+  let transcricaoFinal = '';
+
+  rec.onresult = e => {
+    let interino = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const txt = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        transcricaoFinal += txt + ' ';
+      } else {
+        interino = txt;
+      }
+    }
+    // Transcrição em tempo real no campo de texto
+    campo.value = transcricaoFinal + interino;
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      setStatus('❌ Permissão negada. Ative o microfone nas configurações.', 'var(--red)');
+    } else {
+      setStatus('❌ Erro no microfone. Use o campo de texto.', 'var(--red)');
+    }
+    resetMic();
+  };
+
+  rec.onend = () => {
+    resetMic();
+    const texto = document.getElementById('texto-manual').value.trim();
+    if (texto) {
+      // Busca automaticamente sem precisar tocar em BUSCAR
+      setStatus('🔍 Buscando...', 'var(--accent)');
+      setTimeout(() => buscarMacros(texto), 300);
+    }
+  };
+
+  rec.start();
+}
+
+function resetMic() {
+  rec = null;
+  const btn = document.getElementById('mic-btn');
+  btn.classList.remove('recording');
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg> FALAR REFEIÇÃO COMPLETA`;
+}
+
+function buscarMacros(texto) {
+  setStatus('🔍 Buscando na tabela nutricional...', 'var(--accent)');
+  document.getElementById('voice-card').classList.remove('show');
+
+  // Detecta refeição
+  const refMap = {
+    'cafe da manha':'cafe','cafe':'cafe','manha':'cafe','desjejum':'cafe',
+    'almoco':'almoco','almoço':'almoco',
+    'cafe da tarde':'cafetarde','lanche':'cafetarde','tarde':'cafetarde',
+    'pre-treino':'pretreino','pre treino':'pretreino','pretreino':'pretreino','pré treino':'pretreino',
+    'pos-treino':'postreino','pos treino':'postreino','postreino':'postreino','pós treino':'postreino',
+    'jantar':'jantar','janta':'jantar','noite':'jantar',
+    'ceia':'ceia','lanche noturno':'ceia',
+  };
+  let refDetectada = 'almoco';
+  const textoLower = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const chaves = Object.keys(refMap).sort((a,b)=>b.length-a.length);
+  for (const palavra of chaves) {
+    const p = palavra.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if (textoLower.includes(p)) { refDetectada = refMap[palavra]; break; }
+  }
+  document.getElementById('vc-ref-label').textContent = REFS[refDetectada].icon + ' ' + REFS[refDetectada].nome.toUpperCase();
+  const sel = document.getElementById('vc-ref');
+  if (sel) sel.value = refDetectada;
+
+  // Divide o texto em partes por vírgula ou "e"
+  const partes = texto.split(/,|\se\s|;/).map(p => p.trim()).filter(p => p.length > 1);
+
+  const alimentos = [];
+  const naoEncontrados = [];
+
+  partes.forEach(parte => {
+    const item = buscarNaTaco(parte);
+    if (item) {
+      const qtd   = extrairQuantidade(parte);
+      const fator = qtd / 100;
+      alimentos.push({
+        nome:  item.n,
+        peso:  qtd,
+        unidade: 'g',
+        cal:   Math.round(item.cal  * fator * 10) / 10,
+        prot:  Math.round(item.prot * fator * 10) / 10,
+        carb:  Math.round(item.carb * fator * 10) / 10,
+        fat:   Math.round(item.fat  * fator * 10) / 10,
+        fib:   Math.round(item.fib  * fator * 10) / 10,
+      });
+    } else {
+      naoEncontrados.push(parte);
+    }
+  });
+
+  if (!alimentos.length) {
+    setStatus('❌ Nenhum alimento encontrado. Tente ser mais específico!', 'var(--red)');
+    return;
+  }
+
+  pendente = { alimentos, ref: refDetectada };
+  pendente.base = alimentos.map(a => ({
+    cal100:  a.peso > 0 ? a.cal  / a.peso * 100 : 0,
+    prot100: a.peso > 0 ? a.prot / a.peso * 100 : 0,
+    carb100: a.peso > 0 ? a.carb / a.peso * 100 : 0,
+    fat100:  a.peso > 0 ? a.fat  / a.peso * 100 : 0,
+    fib100:  a.peso > 0 ? a.fib  / a.peso * 100 : 0,
+  }));
+
+  // Adiciona direto
+  const hoje = HOJE();
+  if (!registros[hoje]) registros[hoje] = {};
+  if (!registros[hoje][refDetectada]) registros[hoje][refDetectada] = [];
+  const idsAdicionados = [];
+  alimentos.forEach(a => {
+    const id = Date.now() + Math.random();
+    registros[hoje][refDetectada].push({...a, id});
+    idsAdicionados.push(id);
+  });
+  save();
+  renderHoje();
+
+  // Limpa campo
+  const campo = document.getElementById('texto-manual');
+  if (campo) campo.value = '';
+
+  // Mostra toast com opção de editar
+  mostrarToastConfirmacao(alimentos, refDetectada, naoEncontrados, idsAdicionados);
+}
+
+function mostrarToastConfirmacao(alimentos, ref, naoEncontrados, ids) {
+  // Remove toast anterior se existir
+  const old = document.getElementById('toast-confirmacao');
+  if (old) old.remove();
+
+  const resumo = alimentos.map(a => `<b>${a.nome}</b> ${a.peso}g — ${Math.round(a.cal)} kcal`).join('<br>');
+  const totalCal = alimentos.reduce((s,a) => s + a.cal, 0);
+
+  const toast = document.createElement('div');
+  toast.id = 'toast-confirmacao';
+  toast.style.cssText = `
+    position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+    width:calc(100% - 32px);max-width:400px;
+    background:#1a2e1a;border:1px solid rgba(76,175,125,0.5);
+    border-radius:14px;padding:14px 16px;z-index:150;
+    animation:slideUp .3s ease;
+  `;
+  toast.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;
+                    color:var(--green2);letter-spacing:1px">
+          ✅ ${REFS[ref].icon} ${alimentos.length} ALIMENTO(S) ADICIONADO(S)
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5">${resumo}</div>
+        ${naoEncontrados.length ? `<div style="font-size:10px;color:var(--accent);margin-top:3px">⚠️ Não encontrado: ${naoEncontrados.join(', ')}</div>` : ''}
+      </div>
+      <button onclick="document.getElementById('toast-confirmacao').remove()"
+        style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;
+               margin-left:8px;flex-shrink:0;padding:0;line-height:1">×</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="editarUltimaRefeicao('${ref}')"
+        style="flex:1;padding:9px;background:rgba(232,255,0,0.1);
+               border:1px solid rgba(232,255,0,0.3);border-radius:10px;
+               color:var(--accent);font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        ✏️ EDITAR
+      </button>
+      <button onclick="document.getElementById('toast-confirmacao').remove()"
+        style="flex:1;padding:9px;background:rgba(76,175,125,0.15);
+               border:1px solid rgba(76,175,125,0.3);border-radius:10px;
+               color:var(--green2);font-family:'Barlow Condensed',sans-serif;
+               font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation">
+        👍 OK
+      </button>
+    </div>`;
+
+  document.body.appendChild(toast);
+  // Some automaticamente após 8 segundos
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 8000);
+}
+
+function editarUltimaRefeicao(ref) {
+  document.getElementById('toast-confirmacao')?.remove();
+  // Monta pendente com os últimos alimentos adicionados
+  const hoje  = HOJE();
+  const items = registros[hoje]?.[ref] || [];
+  if (!items.length) return;
+
+  // Pega os últimos itens adicionados
+  pendente = {
+    alimentos: [...items],
+    ref,
+    base: items.map(a => ({
+      cal100:  a.peso > 0 ? a.cal  / a.peso * 100 : 0,
+      prot100: a.peso > 0 ? a.prot / a.peso * 100 : 0,
+      carb100: a.peso > 0 ? a.carb / a.peso * 100 : 0,
+      fat100:  a.peso > 0 ? a.fat  / a.peso * 100 : 0,
+      fib100:  a.peso > 0 ? a.fib  / a.peso * 100 : 0,
+    }))
+  };
+
+  // Remove os itens atuais para substituir ao confirmar
+  registros[hoje][ref] = [];
+  save();
+
+  document.getElementById('vc-ref-label').textContent = REFS[ref].icon + ' ' + REFS[ref].nome.toUpperCase();
+  document.getElementById('vc-ref').value = ref;
+  renderListaEditavel();
+  document.getElementById('voice-card').classList.add('show');
+  setStatus('✏️ Edite as quantidades e confirme!', 'var(--accent)');
+  window.scrollTo(0, 0);
+}
+
+
+function renderListaEditavel() {
+  if (!pendente?.alimentos) return;
+  const alimentos = pendente.alimentos;
+  let totalCal=0, totalProt=0, totalCarb=0, totalFat=0, totalFib=0;
+  alimentos.forEach(a => {
+    totalCal+=a.cal||0; totalProt+=a.prot||0; totalCarb+=a.carb||0;
+    totalFat+=a.fat||0; totalFib+=a.fib||0;
+  });
+
+  document.getElementById('vc-total-cal').textContent = Math.round(totalCal) + ' kcal total';
+
+  document.getElementById('vc-lista').innerHTML = alimentos.map((a,i) => `
+    <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="font-size:13px;font-weight:600;flex:1;min-width:0;
+                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.nome}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;
+                    font-weight:800;color:var(--accent);margin-left:10px;flex-shrink:0"
+             id="vc-cal-${i}">${Math.round(a.cal)} kcal</div>
+      </div>
+      <!-- Campo de gramagem editável -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1px;
+                    color:var(--text2);text-transform:uppercase">Gramas:</div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button onclick="ajustarGrama(${i},-10)"
+            style="width:28px;height:28px;background:var(--surface2);border:1px solid var(--border);
+                   border-radius:6px;color:var(--text);font-size:16px;cursor:pointer;
+                   display:flex;align-items:center;justify-content:center;font-weight:700">−</button>
+          <input type="number" id="vc-peso-${i}" value="${a.peso}" min="1" max="9999"
+            onchange="atualizarGrama(${i})" oninput="atualizarGrama(${i})"
+            style="width:60px;text-align:center;background:var(--surface2);
+                   border:1px solid var(--accent);border-radius:8px;
+                   padding:5px 4px;color:var(--accent);font-family:'Barlow Condensed',sans-serif;
+                   font-size:16px;font-weight:800;outline:none">
+          <button onclick="ajustarGrama(${i},+10)"
+            style="width:28px;height:28px;background:var(--surface2);border:1px solid var(--border);
+                   border-radius:6px;color:var(--text);font-size:16px;cursor:pointer;
+                   display:flex;align-items:center;justify-content:center;font-weight:700">+</button>
+          <span style="font-size:12px;color:var(--text2)">g</span>
+        </div>
+      </div>
+      <!-- Macros calculados -->
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="vc-macros-${i}">
+        <span class="fchip" style="background:rgba(255,107,107,0.12);color:var(--protein)">P:${(+a.prot).toFixed(1)}g</span>
+        <span class="fchip" style="background:rgba(255,217,61,0.12);color:var(--carb)">C:${(+a.carb).toFixed(1)}g</span>
+        <span class="fchip" style="background:rgba(107,203,119,0.12);color:var(--fat)">G:${(+a.fat).toFixed(1)}g</span>
+        <span class="fchip" style="background:rgba(78,205,196,0.12);color:var(--fiber)">F:${(+a.fib).toFixed(1)}g</span>
+      </div>
+    </div>`).join('');
+
+  // Totais
+  document.getElementById('vc-totais-macros').innerHTML = `
+    <div class="vmacro" style="background:rgba(255,107,107,0.15);color:var(--protein)">Prot: ${totalProt.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(255,217,61,0.15);color:var(--carb)">Carb: ${totalCarb.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(107,203,119,0.15);color:var(--fat)">Gord: ${totalFat.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(78,205,196,0.15);color:var(--fiber)">Fib: ${totalFib.toFixed(1)}g</div>`;
+  document.getElementById('vc-totais').style.display = 'block';
+}
+
+function ajustarGrama(i, delta) {
+  const input = document.getElementById(`vc-peso-${i}`);
+  const novo = Math.max(1, (parseFloat(input.value) || 0) + delta);
+  input.value = novo;
+  atualizarGrama(i);
+}
+
+function atualizarGrama(i) {
+  if (!pendente?.alimentos || !pendente.base) return;
+  const novosPesos = parseFloat(document.getElementById(`vc-peso-${i}`).value);
+  if (!novosPesos || novosPesos <= 0) return;
+
+  const b = pendente.base[i];
+  const fator = novosPesos / 100;
+
+  // Atualiza o alimento no pendente
+  pendente.alimentos[i].peso = novosPesos;
+  pendente.alimentos[i].cal  = b.cal100  * fator;
+  pendente.alimentos[i].prot = b.prot100 * fator;
+  pendente.alimentos[i].carb = b.carb100 * fator;
+  pendente.alimentos[i].fat  = b.fat100  * fator;
+  pendente.alimentos[i].fib  = b.fib100  * fator;
+
+  const a = pendente.alimentos[i];
+
+  // Atualiza calorias do item
+  document.getElementById(`vc-cal-${i}`).textContent = Math.round(a.cal) + ' kcal';
+
+  // Atualiza macros do item
+  document.getElementById(`vc-macros-${i}`).innerHTML = `
+    <span class="fchip" style="background:rgba(255,107,107,0.12);color:var(--protein)">P:${a.prot.toFixed(1)}g</span>
+    <span class="fchip" style="background:rgba(255,217,61,0.12);color:var(--carb)">C:${a.carb.toFixed(1)}g</span>
+    <span class="fchip" style="background:rgba(107,203,119,0.12);color:var(--fat)">G:${a.fat.toFixed(1)}g</span>
+    <span class="fchip" style="background:rgba(78,205,196,0.12);color:var(--fiber)">F:${a.fib.toFixed(1)}g</span>`;
+
+  // Recalcula totais
+  let totalCal=0, totalProt=0, totalCarb=0, totalFat=0, totalFib=0;
+  pendente.alimentos.forEach(a => {
+    totalCal+=a.cal||0; totalProt+=a.prot||0; totalCarb+=a.carb||0;
+    totalFat+=a.fat||0; totalFib+=a.fib||0;
+  });
+  document.getElementById('vc-total-cal').textContent = Math.round(totalCal) + ' kcal total';
+  document.getElementById('vc-totais-macros').innerHTML = `
+    <div class="vmacro" style="background:rgba(255,107,107,0.15);color:var(--protein)">Prot: ${totalProt.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(255,217,61,0.15);color:var(--carb)">Carb: ${totalCarb.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(107,203,119,0.15);color:var(--fat)">Gord: ${totalFat.toFixed(1)}g</div>
+    <div class="vmacro" style="background:rgba(78,205,196,0.15);color:var(--fiber)">Fib: ${totalFib.toFixed(1)}g</div>`;
+}
+
+function confirmarRefeicao() {
+  if (!pendente?.alimentos?.length) return;
+  const hoje = HOJE();
+  // Usa o select para a refeição (o usuário pode ter alterado)
+  const ref = document.getElementById('vc-ref')?.value || pendente.ref;
+  if (!registros[hoje]) registros[hoje] = {};
+  if (!registros[hoje][ref]) registros[hoje][ref] = [];
+  pendente.alimentos.forEach(a => {
+    registros[hoje][ref].push({...a, id:Date.now()+Math.random()});
+  });
+  const qtd  = pendente.alimentos.length;
+  const nome = REFS[ref]?.nome || ref;
+  save();
+  pendente = null;
+  document.getElementById('voice-card').classList.remove('show');
+  setStatus(`✅ ${qtd} alimento(s) adicionado(s) ao ${nome}!`, 'var(--green2)');
+  setTimeout(()=>setStatus(''),4000);
+  renderHoje();
+}
+
+// Mantém compatibilidade
+function confirmarAlimento() { confirmarRefeicao(); }
+
+// ─── REFEIÇÕES ────────────────────────────────────────────────────────
+function renderRefeicoes() {
+  const hoje = HOJE();
+  const dia  = registros[hoje] || {};
+
+  document.getElementById('meals-wrap').innerHTML = Object.entries(REFS).map(([key,ref]) => {
+    const items = dia[key] || [];
+    const kcal  = items.reduce((s,i)=>s+(i.cal||0),0);
+
+    const foodHTML = items.length
+      ? items.map((item,idx) => `
+        <div class="food-row">
+          <div class="food-dot" style="background:${ref.cor}"></div>
+          <div class="food-info">
+            <div class="food-name">${item.nome} <span style="color:var(--text2);font-size:11px">${item.peso}${item.unidade||'g'}</span></div>
+            <div class="food-sub">
+              <span class="fchip" style="background:rgba(255,107,107,0.12);color:var(--protein)">P:${(+item.prot).toFixed(0)}g</span>
+              <span class="fchip" style="background:rgba(255,217,61,0.12);color:var(--carb)">C:${(+item.carb).toFixed(0)}g</span>
+              <span class="fchip" style="background:rgba(107,203,119,0.12);color:var(--fat)">G:${(+item.fat).toFixed(0)}g</span>
+              <span class="fchip" style="background:rgba(78,205,196,0.12);color:var(--fiber)">F:${(+item.fib).toFixed(0)}g</span>
+            </div>
+          </div>
+          <div class="food-right">
+            <div class="food-kcal">${Math.round(item.cal)} kcal</div>
+            <div style="display:flex;gap:4px;margin-top:2px">
+              <button onclick="editarItemLancado('${hoje}','${key}',${idx})"
+                style="background:none;border:none;color:var(--accent);font-size:13px;
+                       cursor:pointer;padding:0;touch-action:manipulation">✏️</button>
+              <button class="food-del" onclick="deletar('${hoje}','${key}',${idx})">×</button>
+            </div>
+          </div>
+        </div>`)
+        .join('')
+      : `<div style="padding:10px 0;font-size:12px;color:var(--text2)">Nenhum alimento</div>`;
+
+    return `
+      <div class="meal-card">
+        <div class="meal-head" onclick="toggleRef('${key}')">
+          <div class="meal-icon" style="background:${ref.cor}22">${ref.icon}</div>
+          <div class="meal-name">${ref.nome}</div>
+          <div class="meal-kcal">${Math.round(kcal)} kcal</div>
+          <div id="tog-${key}" style="color:var(--text2);margin-left:4px;transition:transform .2s">▾</div>
+        </div>
+        <div class="meal-body open" id="mb-${key}">
+          ${foodHTML}
+          <button class="add-btn" onclick="showPage('hoje',document.querySelector('.nav-btn'))">+ Adicionar via microfone</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleRef(key) {
+  const mb  = document.getElementById('mb-'+key);
+  const tog = document.getElementById('tog-'+key);
+  const open = mb.classList.toggle('open');
+  mb.style.display  = open ? 'block' : 'none';
+  tog.style.transform = open ? '' : 'rotate(-90deg)';
+}
+
+function deletar(data, ref, idx) {
+  registros[data]?.[ref]?.splice(idx, 1);
+  save(); renderRefeicoes(); renderHoje();
+}
+
+function editarItemLancado(data, ref, idx) {
+  const item = registros[data]?.[ref]?.[idx];
+  if (!item) return;
+
+  // Remove modal anterior se existir
+  document.getElementById('modal-editar-item')?.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'modal-editar-item';
+  modal.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;
+    display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)`;
+
+  const porCota100 = item.peso > 0 ? item.cal / item.peso * 100 : 0;
+
+  modal.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;
+                padding:24px 20px 40px;width:100%;max-width:430px;animation:slideUp .3s ease">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800">
+            ✏️ EDITAR ALIMENTO
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">${item.nome}</div>
+        </div>
+        <button onclick="document.getElementById('modal-editar-item').remove()"
+          style="background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer">×</button>
+      </div>
+
+      <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text2);
+                  text-transform:uppercase;margin-bottom:8px">Quantidade (gramas)</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <button onclick="ajustarGramaItem(-10)"
+          style="width:42px;height:42px;background:var(--surface2);border:1px solid var(--border);
+                 border-radius:10px;color:var(--text);font-size:22px;cursor:pointer;
+                 touch-action:manipulation;font-weight:700">−</button>
+        <input type="number" id="edit-item-peso" value="${item.peso}" min="1"
+          style="flex:1;text-align:center;background:var(--surface2);border:1px solid var(--accent);
+                 border-radius:10px;padding:10px;color:var(--accent);
+                 font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;outline:none"
+          oninput="atualizarPreviewItem(${porCota100 || 0}, ${item.peso > 0 ? item.prot/item.peso*100 : 0},
+                   ${item.peso > 0 ? item.carb/item.peso*100 : 0}, ${item.peso > 0 ? item.fat/item.peso*100 : 0},
+                   ${item.peso > 0 ? item.fib/item.peso*100 : 0})">
+        <button onclick="ajustarGramaItem(+10)"
+          style="width:42px;height:42px;background:var(--surface2);border:1px solid var(--border);
+                 border-radius:10px;color:var(--text);font-size:22px;cursor:pointer;
+                 touch-action:manipulation;font-weight:700">+</button>
+        <span style="font-size:14px;color:var(--text2)">g</span>
+      </div>
+
+      <!-- Preview macros -->
+      <div id="edit-item-preview"
+        style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;
+               background:var(--surface2);border-radius:10px;padding:10px 12px">
+        <span style="font-size:12px;font-weight:700;color:var(--accent)" id="eip-cal">${Math.round(item.cal)} kcal</span>
+        <span style="font-size:12px;font-weight:700;color:var(--protein)" id="eip-prot">P:${item.prot.toFixed(1)}g</span>
+        <span style="font-size:12px;font-weight:700;color:var(--carb)" id="eip-carb">C:${item.carb.toFixed(1)}g</span>
+        <span style="font-size:12px;font-weight:700;color:var(--fat)" id="eip-fat">G:${item.fat.toFixed(1)}g</span>
+      </div>
+
+      <button onclick="salvarEdicaoItem('${data}','${ref}',${idx},
+                       ${porCota100 || 0}, ${item.peso > 0 ? item.prot/item.peso*100 : 0},
+                       ${item.peso > 0 ? item.carb/item.peso*100 : 0}, ${item.peso > 0 ? item.fat/item.peso*100 : 0},
+                       ${item.peso > 0 ? item.fib/item.peso*100 : 0})"
+        style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+               border:none;border-radius:12px;color:#0d0d0f;font-family:'Barlow Condensed',sans-serif;
+               font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;touch-action:manipulation">
+        ✅ SALVAR ALTERAÇÃO
+      </button>
+    </div>`;
+
+  document.body.appendChild(modal);
+}
+
+function ajustarGramaItem(delta) {
+  const input = document.getElementById('edit-item-peso');
+  if (!input) return;
+  const novo = Math.max(1, (parseFloat(input.value) || 0) + delta);
+  input.value = novo;
+  input.dispatchEvent(new Event('input'));
+}
+
+function atualizarPreviewItem(cal100, prot100, carb100, fat100, fib100) {
+  const peso = parseFloat(document.getElementById('edit-item-peso')?.value) || 0;
+  const f = peso / 100;
+  const el = (id, val) => { const e = document.getElementById(id); if(e) e.textContent = val; };
+  el('eip-cal',  Math.round(cal100  * f) + ' kcal');
+  el('eip-prot', 'P:' + (prot100 * f).toFixed(1) + 'g');
+  el('eip-carb', 'C:' + (carb100 * f).toFixed(1) + 'g');
+  el('eip-fat',  'G:' + (fat100  * f).toFixed(1) + 'g');
+}
+
+function salvarEdicaoItem(data, ref, idx, cal100, prot100, carb100, fat100, fib100) {
+  const peso = parseFloat(document.getElementById('edit-item-peso')?.value);
+  if (!peso || peso <= 0) return;
+  const f = peso / 100;
+  if (!registros[data]?.[ref]?.[idx]) return;
+  registros[data][ref][idx].peso = peso;
+  registros[data][ref][idx].cal  = Math.round(cal100  * f * 10) / 10;
+  registros[data][ref][idx].prot = Math.round(prot100 * f * 10) / 10;
+  registros[data][ref][idx].carb = Math.round(carb100 * f * 10) / 10;
+  registros[data][ref][idx].fat  = Math.round(fat100  * f * 10) / 10;
+  registros[data][ref][idx].fib  = Math.round(fib100  * f * 10) / 10;
+  save();
+  document.getElementById('modal-editar-item')?.remove();
+  renderRefeicoes();
+  renderHoje();
+}
+
+// ─── HISTÓRICO ────────────────────────────────────────────────────────
+// Mês exibido no histórico
+let histMes = new Date().getMonth();
+let histAno = new Date().getFullYear();
+
+function renderHistorico() {
+  const agora   = new Date();
+  const nomeMes = new Date(histAno, histMes, 1)
+    .toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+  document.getElementById('hist-mes-titulo').textContent =
+    nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
+
+  const btnProx = document.getElementById('hist-mes-prox');
+  const ehAtual = histMes === agora.getMonth() && histAno === agora.getFullYear();
+  if (btnProx) { btnProx.style.opacity = ehAtual ? '0.3' : '1'; btnProx.disabled = ehAtual; }
+
+  const diasNoMes = new Date(histAno, histMes+1, 0).getDate();
+  const diasNomes = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const hoje      = HOJE();
+  let totalCal=0, totalProt=0, diasComReg=0;
+  const linhas = [];
+
+  for (let d = diasNoMes; d >= 1; d--) {
+    const dataStr   = histAno+'-'+String(histMes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dataObj   = new Date(dataStr+'T12:00:00');
+    if (dataObj > agora) continue;
+
+    const diaSemana = dataObj.getDay();
+    const ehHoje    = dataStr === hoje;
+    const items     = registros[dataStr] ? Object.values(registros[dataStr]).flat() : [];
+    const cal       = items.reduce((s,i)=>s+(i.cal||0),0);
+    const prot      = items.reduce((s,i)=>s+(i.prot||0),0);
+    const carb      = items.reduce((s,i)=>s+(i.carb||0),0);
+    const fat       = items.reduce((s,i)=>s+(i.fat||0),0);
+    const temDados  = cal > 0;
+
+    if (temDados) { totalCal+=cal; totalProt+=prot; diasComReg++; }
+
+    const corBorda = ehHoje ? 'var(--accent)' : temDados ? 'rgba(76,175,125,0.3)' : 'var(--border)';
+
+    linhas.push(`
+      <div style="background:var(--surface);border:1px solid ${corBorda};border-radius:14px;
+                  padding:12px 14px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="text-align:center;flex-shrink:0;min-width:42px">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;
+                        line-height:1;color:${ehHoje?'var(--accent)':'var(--text)'}">${d}</div>
+            <div style="font-size:10px;font-weight:700;color:${ehHoje?'var(--accent)':'var(--text2)'}">
+              ${diasNomes[diaSemana]}${ehHoje?' ★':''}
+            </div>
+          </div>
+          <div style="width:1px;height:38px;background:var(--border);flex-shrink:0"></div>
+          ${temDados ? `
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;
+                             background:rgba(232,255,0,0.12);color:var(--accent)">${Math.round(cal)} kcal</span>
+                <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;
+                             background:rgba(255,107,107,0.12);color:var(--protein)">P:${Math.round(prot)}g</span>
+                <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;
+                             background:rgba(255,217,61,0.12);color:var(--carb)">C:${Math.round(carb)}g</span>
+                <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;
+                             background:rgba(107,203,119,0.12);color:var(--fat)">G:${Math.round(fat)}g</span>
+              </div>
+              <div style="font-size:10px;color:var(--text2);margin-top:4px">${items.length} alimento(s)</div>
+            </div>
+          ` : `
+            <div style="flex:1;font-size:12px;color:var(--text2)">
+              ${ehHoje ? '— ainda sem registros' : '— sem registros'}
+            </div>
+          `}
+        </div>
+      </div>`);
+  }
+
+  document.getElementById('media-cal').textContent  = diasComReg ? Math.round(totalCal/diasComReg) : '0';
+  document.getElementById('media-prot').textContent = diasComReg ? Math.round(totalProt/diasComReg)+'g' : '0g';
+  document.getElementById('media-dias').textContent = diasComReg;
+  document.getElementById('hist-lista').innerHTML   = linhas.length
+    ? linhas.join('')
+    : '<div class="empty"><p>Nenhum registro este mês</p></div>';
+}
+// ─── CALCULADORA AUTOMÁTICA DE METAS ─────────────────────────────────
+let perfilSexo = 'M';
+let perfilObj  = 'perder';
+
+function renderMetas() {
+  // Restaura perfil salvo
+  const perfil = JSON.parse(localStorage.getItem('nutri-perfil') || '{}');
+  if (perfil.sexo)      { perfilSexo = perfil.sexo; atualizarBtnSexo(); }
+  if (perfil.obj)       { perfilObj  = perfil.obj;  atualizarBtnObj();  }
+  if (perfil.idade)     { const el = document.getElementById('p-idade');    if(el) el.value = perfil.idade; }
+  if (perfil.peso)      { const el = document.getElementById('p-peso');     if(el) el.value = perfil.peso; }
+  if (perfil.altura)    { const el = document.getElementById('p-altura');   if(el) el.value = perfil.altura; }
+  if (perfil.atividade) { const el = document.getElementById('p-atividade'); if(el) el.value = perfil.atividade; }
+  // Oculta resultado ao entrar na tela
+  const res = document.getElementById('resultado-calc');
+  if (res) res.style.display = 'none';
+}
+
+function atualizarBtnSexo() {
+  const m = document.getElementById('btn-masc');
+  const f = document.getElementById('btn-fem');
+  if (!m || !f) return;
+  if (perfilSexo === 'M') {
+    m.style.background = 'var(--accent)'; m.style.color = '#0d0d0f'; m.style.border = 'none';
+    f.style.background = 'var(--surface2)'; f.style.color = 'var(--text2)'; f.style.border = '1px solid var(--border)';
+  } else {
+    f.style.background = 'var(--accent)'; f.style.color = '#0d0d0f'; f.style.border = 'none';
+    m.style.background = 'var(--surface2)'; m.style.color = 'var(--text2)'; m.style.border = '1px solid var(--border)';
+  }
+}
+
+function atualizarBtnObj() {
+  document.querySelectorAll('.obj-btn').forEach(b => {
+    const ativo = b.dataset.obj === perfilObj;
+    b.style.background = ativo ? 'var(--accent)' : 'var(--surface2)';
+    b.style.color      = ativo ? '#0d0d0f' : 'var(--text2)';
+    b.style.border     = ativo ? 'none' : '1px solid var(--border)';
+  });
+}
+
+function calcularMetas() {
+  const idade  = parseFloat(document.getElementById('p-idade')?.value);
+  const peso   = parseFloat(document.getElementById('p-peso')?.value);
+  const altura = parseFloat(document.getElementById('p-altura')?.value);
+  const fator  = parseFloat(document.getElementById('p-atividade')?.value || 1.55);
+
+  // Mostra erro direto na tela de metas
+  let erroEl = document.getElementById('calc-erro');
+  if (!erroEl) {
+    erroEl = document.createElement('div');
+    erroEl.id = 'calc-erro';
+    erroEl.style.cssText = 'color:var(--red);font-size:12px;font-weight:600;text-align:center;margin-bottom:8px;display:none';
+    document.getElementById('btn-calcular').insertAdjacentElement('beforebegin', erroEl);
+  }
+
+  if (!idade || !peso || !altura) {
+    erroEl.textContent = '⚠️ Preencha idade, peso e altura!';
+    erroEl.style.display = 'block';
+    return;
+  }
+  erroEl.style.display = 'none';
+
+  // Harris-Benedict
+  let tmb = perfilSexo === 'M'
+    ? 88.36 + (13.4 * peso) + (4.8 * altura) - (5.7 * idade)
+    : 447.6 + (9.2  * peso) + (3.1 * altura) - (4.3 * idade);
+
+  let tdee = tmb * fator;
+  if (perfilObj === 'perder') tdee -= 500;
+  if (perfilObj === 'ganhar') tdee += 400;
+  tdee = Math.round(tdee);
+
+  let protG, carbG, fatG;
+  if (perfilObj === 'ganhar') {
+    protG = Math.round(peso * 2.0);
+    fatG  = Math.round(tdee * 0.25 / 9);
+  } else if (perfilObj === 'perder') {
+    protG = Math.round(peso * 2.2);
+    fatG  = Math.round(tdee * 0.28 / 9);
+  } else {
+    protG = Math.round(peso * 1.8);
+    fatG  = Math.round(tdee * 0.30 / 9);
+  }
+  carbG = Math.max(Math.round((tdee - protG*4 - fatG*9) / 4), 50);
+  fatG  = Math.max(fatG, 30);
+  const fibG = perfilSexo === 'M' ? 38 : 25;
+
+  // Mostra resultado
+  document.getElementById('res-cal').textContent  = tdee;
+  document.getElementById('res-prot').textContent = protG + 'g';
+  document.getElementById('res-carb').textContent = carbG + 'g';
+  document.getElementById('res-fat').textContent  = fatG  + 'g';
+  document.getElementById('resultado-calc').style.display = 'block';
+  // Wire up aplicar button now that it's visible
+  var _ap = document.getElementById('btn-aplicar-calc');
+  if (_ap) { _ap.onclick = null; _ap.addEventListener('click', function() { aplicarCalculo(); }); }
+
+  // Salva perfil
+  const perfil = {
+    sexo: perfilSexo, obj: perfilObj,
+    idade, peso, altura,
+    atividade: document.getElementById('p-atividade')?.value
+  };
+  localStorage.setItem('nutri-perfil', JSON.stringify(perfil));
+
+  // Guarda resultado temporário
+  window._calcResult = { cal:tdee, prot:protG, carb:carbG, fat:fatG, fib:fibG };
+
+  // Scroll para mostrar resultado
+  document.getElementById('resultado-calc').scrollIntoView({ behavior:'smooth' });
+}
+
+function aplicarCalculo() {
+  if (!window._calcResult) return;
+  metas = { ...window._calcResult };
+  save();
+  renderHoje();
+  const btn = document.getElementById('btn-aplicar-calc');
+  if (btn) { btn.textContent = '✅ METAS APLICADAS!'; setTimeout(() => btn.textContent = '✅ APLICAR ESTAS METAS', 2000); }
+}
+
+
+
+// ─── ÁGUA ─────────────────────────────────────────────────────────────
+function getAguaMeta() {
+  // Calcula meta de água baseada no perfil
+  const perfil = JSON.parse(localStorage.getItem('nutri-perfil') || '{}');
+  const peso   = parseFloat(perfil.peso) || 70;
+  const fator  = parseFloat(perfil.atividade) || 1.55;
+  // Base: 35ml por kg de peso corporal
+  let meta = peso * 35;
+  // Ajuste por atividade
+  if (fator >= 1.725) meta += 500; // treino intenso
+  else if (fator >= 1.55) meta += 300; // treino moderado
+  else if (fator >= 1.375) meta += 150; // treino leve
+  return Math.round(meta / 50) * 50; // arredonda para 50ml
+}
+
+function getAguaHoje() {
+  const dados = JSON.parse(localStorage.getItem('nutri-agua') || '{}');
+  return dados[HOJE()] || 0;
+}
+
+function salvarAgua(ml) {
+  const dados = JSON.parse(localStorage.getItem('nutri-agua') || '{}');
+  dados[HOJE()] = (dados[HOJE()] || 0) + ml;
+  localStorage.setItem('nutri-agua', JSON.stringify(dados));
+}
+
+function removerUltimaAgua() {
+  const dados  = JSON.parse(localStorage.getItem('nutri-agua') || '{}');
+  const copos  = JSON.parse(localStorage.getItem('nutri-agua-copos') || '{}');
+  const lista  = copos[HOJE()] || [];
+  if (!lista.length) return;
+  const ultimo = lista.pop();
+  dados[HOJE()] = Math.max((dados[HOJE()] || 0) - ultimo, 0);
+  copos[HOJE()] = lista;
+  localStorage.setItem('nutri-agua', JSON.stringify(dados));
+  localStorage.setItem('nutri-agua-copos', JSON.stringify(copos));
+  renderAgua();
+}
+
+function adicionarAgua(ml) {
+  // Salva total
+  const dados = JSON.parse(localStorage.getItem('nutri-agua') || '{}');
+  dados[HOJE()] = (dados[HOJE()] || 0) + ml;
+  localStorage.setItem('nutri-agua', JSON.stringify(dados));
+  // Salva lista de copos para poder desfazer
+  const copos = JSON.parse(localStorage.getItem('nutri-agua-copos') || '{}');
+  if (!copos[HOJE()]) copos[HOJE()] = [];
+  copos[HOJE()].push(ml);
+  localStorage.setItem('nutri-agua-copos', JSON.stringify(copos));
+  renderAgua();
+}
+
+function renderAgua() {
+  const meta   = getAguaMeta();
+  const total  = getAguaHoje();
+  const pct    = Math.min(total / meta * 100, 100);
+  const copos  = JSON.parse(localStorage.getItem('nutri-agua-copos') || '{}');
+  const lista  = copos[HOJE()] || [];
+
+  // Atualiza texto meta
+  const metaEl = document.getElementById('agua-meta-disp');
+  if (metaEl) metaEl.textContent = (meta/1000).toFixed(1) + 'L';
+
+  // Atualiza total
+  const totalEl = document.getElementById('agua-total');
+  if (totalEl) {
+    totalEl.textContent = total >= 1000
+      ? (total/1000).toFixed(1) + 'L'
+      : total + 'ml';
+    totalEl.style.color = pct >= 100 ? 'var(--green2)' : '#90cdf4';
+  }
+
+  // Barra
+  const bar = document.getElementById('agua-bar');
+  if (bar) {
+    bar.style.width = pct + '%';
+    bar.style.background = pct >= 100
+      ? 'linear-gradient(90deg,var(--green2),#4caf7d)'
+      : 'linear-gradient(90deg,#90cdf4,#63b3ed)';
+  }
+
+  // Copos (ícones)
+  const copEl = document.getElementById('agua-copos');
+  if (copEl) {
+    copEl.innerHTML = lista.map((ml, i) => `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="font-size:18px;cursor:pointer" onclick="removerUltimaAgua()" title="Remover">
+          ${ml >= 500 ? '🫙' : ml >= 300 ? '🥤' : '🥛'}
+        </div>
+        <div style="font-size:8px;color:var(--text2);font-weight:700">${ml}ml</div>
+      </div>`).join('') +
+      (pct >= 100 ? '<div style="font-size:20px;margin-left:4px">🎉</div>' : '');
+  }
+}
+
+// ─── SCANNER CÓDIGO DE BARRAS ─────────────────────────────────────────
+let scannerStream = null;
+let scannerInterval = null;
+let barcodeDetector = null;
+
+async function abrirScanner() {
+  const modal = document.getElementById('modal-scanner');
+  modal.style.display = 'flex';
+  document.getElementById('scanner-status').textContent = 'Iniciando câmera...';
+
+  try {
+    // Tenta usar BarcodeDetector nativo (Android Chrome)
+    if ('BarcodeDetector' in window) {
+      barcodeDetector = new BarcodeDetector({
+        formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39']
+      });
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    scannerStream = stream;
+    const video = document.getElementById('scanner-video');
+    video.srcObject = stream;
+    await video.play();
+
+    document.getElementById('scanner-status').textContent =
+      barcodeDetector
+        ? 'Posicione o código de barras na mira'
+        : 'Câmera ativa — use o campo abaixo para digitar o código';
+
+    if (barcodeDetector) {
+      scannerInterval = setInterval(async () => {
+        try {
+          const barcodes = await barcodeDetector.detect(video);
+          if (barcodes.length > 0) {
+            const code = barcodes[0].rawValue;
+            clearInterval(scannerInterval);
+            document.getElementById('scanner-status').textContent = `✅ Código: ${code} — Buscando...`;
+            await buscarPorBarcode(code);
+          }
+        } catch(e) {}
+      }, 500);
+    }
+
+  } catch(e) {
+    document.getElementById('scanner-status').textContent =
+      '📱 Câmera requer HTTPS. Digite o código abaixo:';
+    document.getElementById('barcode-manual').focus();
+  }
+}
+
+function fecharScanner() {
+  if (scannerInterval) { clearInterval(scannerInterval); scannerInterval = null; }
+  if (scannerStream)   { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+  const video = document.getElementById('scanner-video');
+  if (video) video.srcObject = null;
+  document.getElementById('modal-scanner').style.display = 'none';
+}
+
+async function buscarPorBarcode(codigo) {
+  document.getElementById('scanner-status').textContent = `🔍 Buscando código ${codigo}...`;
+
+  try {
+    // Open Food Facts — banco de dados gratuito e global
+    const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${codigo}.json`);
+    const data = await res.json();
+
+    if (data.status !== 1 || !data.product) {
+      document.getElementById('scanner-status').textContent =
+        '❌ Produto não encontrado. Tente outro código.';
+      return;
+    }
+
+    const p     = data.product;
+    const n100  = p.nutriments || {};
+    const nome  = p.product_name_pt || p.product_name || p.brands || 'Produto';
+    const qtd   = parseFloat(p.serving_size) || 100;
+    const fator = qtd / 100;
+
+    const alimento = {
+      nome,
+      peso:    qtd,
+      unidade: 'g',
+      cal:     Math.round((n100['energy-kcal_100g'] || n100['energy_100g'] / 4.184 || 0) * fator * 10) / 10,
+      prot:    Math.round((n100['proteins_100g']       || 0) * fator * 10) / 10,
+      carb:    Math.round((n100['carbohydrates_100g']  || 0) * fator * 10) / 10,
+      fat:     Math.round((n100['fat_100g']            || 0) * fator * 10) / 10,
+      fib:     Math.round((n100['fiber_100g']          || 0) * fator * 10) / 10,
+    };
+
+    fecharScanner();
+
+    // Mostra resultado como pendente
+    pendente = {
+      alimentos: [alimento],
+      ref: 'almoco',
+      base: [{ cal100: n100['energy-kcal_100g']||0, prot100: n100['proteins_100g']||0,
+               carb100: n100['carbohydrates_100g']||0, fat100: n100['fat_100g']||0,
+               fib100: n100['fiber_100g']||0 }]
+    };
+
+    document.getElementById('vc-ref-label').textContent = '🍽️ ALMOÇO';
+    document.getElementById('vc-ref').value = 'almoco';
+    renderListaEditavel();
+    document.getElementById('voice-card').classList.add('show');
+    setStatus(`✅ ${nome} encontrado! Ajuste a quantidade e confirme.`, 'var(--green2)');
+
+  } catch(e) {
+    document.getElementById('scanner-status').textContent =
+      '❌ Erro ao buscar. Verifique sua internet.';
+    console.error(e);
+  }
+}
+
+// ─── SALVAR DIA ───────────────────────────────────────────────────────
+function verificarDiaSalvo() {
+  const hoje    = HOJE();
+  const salvos  = JSON.parse(localStorage.getItem('nutri-dias-salvos') || '[]');
+  const salvo   = salvos.includes(hoje);
+  const banner  = document.getElementById('dia-salvo-banner');
+  const btnSalv = document.getElementById('btn-salvar-dia');
+  const micWrap = document.querySelector('.mic-wrap');
+  const vcCard  = document.getElementById('voice-card');
+
+  if (salvo) {
+    const t = totaisHoje();
+    if (banner) {
+      banner.style.display = 'flex';
+      const info = document.getElementById('dia-salvo-info');
+      if (info) info.textContent = Math.round(t.cal)+' kcal · P:'+Math.round(t.prot)+'g · C:'+Math.round(t.carb)+'g · G:'+Math.round(t.fat)+'g';
+    }
+    if (btnSalv) btnSalv.style.display = 'none';
+    // Bloqueia entrada de novos alimentos
+    if (micWrap) micWrap.style.opacity = '0.4';
+    if (micWrap) micWrap.style.pointerEvents = 'none';
+    if (vcCard)  vcCard.classList.remove('show');
+  } else {
+    if (banner)  banner.style.display = 'none';
+    if (btnSalv) btnSalv.style.display = 'flex';
+    if (micWrap) micWrap.style.opacity = '1';
+    if (micWrap) micWrap.style.pointerEvents = 'auto';
+  }
+}
+
+function salvarDia() {
+  const hoje   = HOJE();
+  const t      = totaisHoje();
+  if (!t.cal) {
+    setStatus('⚠️ Adicione alimentos antes de salvar o dia!', 'var(--red)');
+    return;
+  }
+  const salvos = JSON.parse(localStorage.getItem('nutri-dias-salvos') || '[]');
+  if (!salvos.includes(hoje)) salvos.push(hoje);
+  localStorage.setItem('nutri-dias-salvos', JSON.stringify(salvos));
+  verificarDiaSalvo();
+  setStatus('✅ Dia salvo com sucesso!', 'var(--green2)');
+  setTimeout(() => setStatus(''), 3000);
+}
+
+function reabrirDia() {
+  const hoje   = HOJE();
+  const salvos = JSON.parse(localStorage.getItem('nutri-dias-salvos') || '[]');
+  const idx    = salvos.indexOf(hoje);
+  if (idx > -1) salvos.splice(idx, 1);
+  localStorage.setItem('nutri-dias-salvos', JSON.stringify(salvos));
+  verificarDiaSalvo();
+  setStatus('🔓 Dia reaberto — pode adicionar mais alimentos!', 'var(--accent)');
+  setTimeout(() => setStatus(''), 3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+renderHoje();
+
+// Nav — cada botão direto, sem event delegation
+document.querySelectorAll('.nav-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    showPage(this.dataset.page, this);
+  });
+});
+
+// Mic — click e touchend para máxima compatibilidade mobile
+var _mic = document.getElementById('mic-btn');
+if (_mic) {
+  _mic.addEventListener('click', function(e) { e.preventDefault(); iniciarVoz(); });
+  _mic.addEventListener('touchend', function(e) { e.preventDefault(); e.stopPropagation(); iniciarVoz(); });
+}
+
+// Buscar
+var _bus = document.getElementById('btn-buscar');
+if (_bus) {
+  _bus.addEventListener('click', function(e) { e.preventDefault(); buscarPorTexto(); });
+  _bus.addEventListener('touchend', function(e) { e.preventDefault(); e.stopPropagation(); buscarPorTexto(); });
+}
+
+// Confirmar refeição
+var _conf = document.getElementById('btn-confirmar');
+if (_conf) _conf.addEventListener('click', function() { confirmarRefeicao(); });
+
+// Calcular metas
+var _calc = document.getElementById('btn-calcular');
+if (_calc) _calc.addEventListener('click', function() { calcularMetas(); });
+
+// Aplicar metas — wired after calcularMetas shows the button
+// (handled inside calcularMetas function)
+
+// Sexo
+var _masc = document.getElementById('btn-masc');
+if (_masc) _masc.addEventListener('click', function() { perfilSexo='M'; atualizarBtnSexo(); });
+var _fem = document.getElementById('btn-fem');
+if (_fem) _fem.addEventListener('click', function() { perfilSexo='F'; atualizarBtnSexo(); });
+
+// Objetivo
+document.querySelectorAll('.obj-btn').forEach(function(b) {
+  b.addEventListener('click', function() { perfilObj = this.dataset.obj; atualizarBtnObj(); });
+});
+
+// Exportar
+var _exp = document.getElementById('btn-exportar');
+if (_exp) _exp.addEventListener('click', function() { exportarDados(); });
+
+// Água — botões de adicionar
+document.querySelectorAll('.agua-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    adicionarAgua(parseInt(this.dataset.ml));
+  });
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    adicionarAgua(parseInt(this.dataset.ml));
+  });
+});
+
+// Scanner
+var _scanner = document.getElementById('btn-scanner');
+if (_scanner) {
+  _scanner.addEventListener('click', abrirScanner);
+  _scanner.addEventListener('touchend', function(e){ e.preventDefault(); abrirScanner(); });
+}
+var _fecharScan = document.getElementById('btn-fechar-scanner');
+if (_fecharScan) _fecharScan.addEventListener('click', fecharScanner);
+
+var _buscarBarcode = document.getElementById('btn-buscar-barcode');
+if (_buscarBarcode) {
+  _buscarBarcode.addEventListener('click', function() {
+    const code = document.getElementById('barcode-manual').value.trim();
+    if (code) buscarPorBarcode(code);
+  });
+}
+var _barcodeInput = document.getElementById('barcode-manual');
+if (_barcodeInput) {
+  _barcodeInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const code = this.value.trim();
+      if (code) buscarPorBarcode(code);
+    }
+  });
+}
+
+
+// Salvar dia
+var _salvDia = document.getElementById('btn-salvar-dia');
+if (_salvDia) _salvDia.addEventListener('click', function() { salvarDia(); });
+
+var _reabrDia = document.getElementById('btn-reabrir-dia');
+if (_reabrDia) _reabrDia.addEventListener('click', function() { reabrirDia(); });
+
+// Histórico — navegar entre meses
+var _ant = document.getElementById('hist-mes-ant');
+if (_ant) _ant.addEventListener('click', function() {
+  histMes--;
+  if (histMes < 0) { histMes = 11; histAno--; }
+  renderHistorico();
+});
+var _prox = document.getElementById('hist-mes-prox');
+if (_prox) _prox.addEventListener('click', function() {
+  const agora = new Date();
+  if (histMes === agora.getMonth() && histAno === agora.getFullYear()) return;
+  histMes++;
+  if (histMes > 11) { histMes = 0; histAno++; }
+  renderHistorico();
+});
+
+</script>
